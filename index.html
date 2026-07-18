@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Pengiraan Cerapan Matahari Bagi Azimut</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #18bc9c;
+            --background-color: #f8f9fa;
+            --card-background: #ffffff;
+            --border-color: #dcdde1;
+            --text-color: #2f3640;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: var(--card-background);
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        h1, h2, h3 {
+            color: var(--primary-color);
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            border-bottom: 3px solid var(--secondary-color);
+            padding-bottom: 10px;
+            text-transform: uppercase;
+            font-size: 24px;
+        }
+
+        h2 {
+            font-size: 20px;
+            text-align: left;
+            margin-top: 30px;
+            border-left: 5px solid var(--secondary-color);
+            padding-left: 10px;
+        }
+
+        .meta-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            background: #f1f2f6;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-weight: 600;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+
+        input, select {
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--secondary-color);
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+            margin-bottom: 25px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+
+        th, td {
+            border: 1px solid var(--border-color);
+            padding: 10px;
+            text-align: center;
+        }
+
+        th {
+            background-color: var(--primary-color);
+            color: white;
+            font-weight: 500;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        .set-container {
+            background: #fff;
+            border: 1px solid var(--border-color);
+            padding: 20px;
+            border-radius: 6px;
+            margin-bottom: 25px;
+        }
+
+        .btn-container {
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        button {
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        button:hover {
+            background-color: #128f76;
+        }
+
+        .result-box {
+            background: #e8f8f5;
+            border: 2px solid var(--secondary-color);
+            padding: 20px;
+            border-radius: 6px;
+            margin-top: 20px;
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .result-item {
+            background: #fff;
+            padding: 10px 15px;
+            border-radius: 4px;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .result-item span {
+            font-weight: bold;
+            color: #e74c3c;
+        }
+
+        .note {
+            font-size: 12px;
+            color: #7f8c8d;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Cerapan Matahari Bagi Azimut</h1>
+    
+    <!-- Maklumat Stesen & Fail -->
+    <div class="meta-grid">
+        <div class="form-group">
+            <label>Penilik</label>
+            <input type="text" id="penilik" placeholder="Contoh: Hazril Amin">
+        </div>
+        <div class="form-group">
+            <label>Stesen</label>
+            <input type="text" id="stesen" placeholder="10">
+        </div>
+        <div class="form-group">
+            <label>Tanda Rujuk (T.R.)</label>
+            <input type="text" id="tr_nama" placeholder="200">
+        </div>
+        <div class="form-group">
+            <label>Negeri</label>
+            <input type="text" id="negeri" placeholder="Perak">
+        </div>
+        <div class="form-group">
+            <label>Tarikh</label>
+            <input type="text" id="tarikh" placeholder="28-02-2025">
+        </div>
+    </div>
+
+    <!-- Koordinat Origin & Maklumat Lintangan Stesen -->
+    <h2>1. Maklumat Koordinat & Kedudukan Stesen (ϕ)</h2>
+    <div class="meta-grid">
+        <div class="form-group">
+            <label>Koordinat Origin U/S (N/S)</label>
+            <input type="number" id="origin_ns" step="any" value="133453.78">
+        </div>
+        <div class="form-group">
+            <label>Koordinat Origin T/B (E/W)</label>
+            <input type="number" id="origin_ew" step="any" value="33341.282">
+        </div>
+        <div class="form-group">
+            <label>G. Lintang Stesen U (ϕ) - DD.MMSS</label>
+            <input type="number" id="lintang_stesen" step="any" value="4.3519" placeholder="Contoh: 4°35'19'' -> 4.3519">
+            <span class="note">Format input: DD.MMSS (Cth: 4.3519)</span>
+        </div>
+    </div>
+
+    <!-- DATA CERAPAN: SET 1 -->
+    <h2>2. Data Cerapan - SET 1</h2>
+    <div class="set-container">
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Waktu (j.mmss)</th>
+                        <th>P.Ki / P.Ka</th>
+                        <th>Tanda Rujuk (T.R.) <br><small>(dd.mmss)</small></th>
+                        <th>Pugak (Matahari) <br><small>(dd.mmss)</small></th>
+                    }
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><input type="number" id="s1_w1" step="any" value="8.50"></td>
+                        <td>P.Ki (☉)</td>
+                        <td><input type="number" id="s1_tr1" step="any" value="200.0000"></td>
+                        <td><input type="number" id="s1_p1" step="any" value="90.0310"></td>
+                    </tr>
+                    <tr>
+                        <td><input type="number" id="s1_w2" step="any" value="8.51"></td>
+                        <td>P.Ki (☉)</td>
+                        <td><input type="number" id="s1_tr2" step="any" value="183.5820"></td>
+                        <td><input type="number" id="s1_p2" step="any" value="69.4930"></td>
+                    </tr>
+                    <tr>
+                        <td><input type="number" id="s1_w3" step="any" value="8.52"></td>
+                        <td>P.Ka (☉)</td>
+                        <td><input type="number" id="s1_tr3" step="any" value="04.0040"></td>
+                        <td><input type="number" id="s1_p3" step="any" value="290.3405"></td>
+                    </tr>
+                    <tr>
+                        <td><input type="number" id="s1_w4" step="any" value="8.53"></td>
+                        <td>P.Ka (☉)</td>
+                        <td><input type="number" id="s1_tr4" step="any" value="20.0005"></td>
+                        <td><input type="number" id="s1_p4" step="any" value="269.5650"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- DATA CERAPAN: SET 2 -->
+    <h2>3. Data Cerapan - SET 2</h2>
+    <div class="set-container">
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Waktu (j.mmss)</th>
+                        <th>P.Ki / P.Ka</th>
+                        <th>Tanda Rujuk (T.R.) <br><small>(dd.mmss)</small></th>
+                        <th>Pugak (Matahari) <br><small>(dd.mmss)</small></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><input type="number" id="s2_w1" step="any" value="8.54"></td>
+                        <td>P.Ki (☉)</td>
+                        <td><input type="number" id="s2_tr1" step="any" value="200.0000"></td>
+                        <td><input type="number" id="s2_p1" step="any" value="90.0310"></td>
+                    </tr>
+                    <tr>
+                        <td><input type="number" id="s2_w2" step="any" value="8.55"></td>
+                        <td>P.Ki (☉)</td>
+                        <td><input type="number" id="s2_tr2" step="any" value="184.0750"></td>
+                        <td><input type="number" id="s2_p2" step="any" value="68.2610"></td>
+                    </tr>
+                    <tr>
+                        <td><input type="number" id="s2_w3" step="any" value="8.56"></td>
+                        <td>P.Ka (☉)</td>
+                        <td><input type="number" id="s2_tr3" step="any" value="04.1005"></td>
+                        <td><input type="number" id="s2_p3" step="any" value="291.5010"></td>
+                    </tr>
+                    <tr>
+                        <td><input type="number" id="s2_w4" step="any" value="8.57"></td>
+                        <td>P.Ka (☉)</td>
+                        <td><input type="number" id="s2_tr4" step="any" value="20.0010"></td>
+                        <td><input type="number" id="s2_p4" step="any" value="269.5645"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- MAKLUMAT SUDUT ISTIWA (δ) & PARAMETER LAIN -->
+    <h2>4. Parameter Astronomi & Pembetulan</h2>
+    <div class="meta-grid">
+        <div class="form-group">
+            <label>Sudutistiwa Waktu Penilikan Set 1 (δ₁)</label>
+            <input type="number" id="delta_1" step="any" value="7.9453" placeholder="DD.MMSS">
+            <span class="note">Contoh: 7°56'43'' -> 7.9453</span>
+        </div>
+        <div class="form-group">
+            <label>Sudutistiwa Waktu Penilikan Set 2 (δ₂)</label>
+            <input type="number" id="delta_2" step="any" value="7.5640" placeholder="DD.MMSS">
+        </div>
+        <div class="form-group">
+            <label>Pembetulan Biasan & Bedalihat (H)</label>
+            <input type="number" id="biasan_h" step="any" value="0.0213" placeholder="DD.MMSS">
+            <span class="note">Contoh: 0°02'13'' -> 0.0213</span>
+        </div>
+        <div class="form-group">
+            <label>Tirusan (Arc Seconds / ") </label>
+            <input type="number" id="tirusan" step="any" value="-87" placeholder="-87 atau -0.0127">
+            <span class="note">Masukkan nilai dalam saat ("). Cth: -87"</span>
+        </div>
+    </div>
+
+    <div class="btn-container">
+        <button type="button" onclick="kiraAzimut()">Hitung Cerapan & Kurangkan Ralat Decimal</button>
+    </div>
+
+    <!-- KEPUTUSAN DIKIRA -->
+    <h2 id="hasil-section">5. Hasil Keputusan Analisis Cerapan</h2>
+    <div class="result-box">
+        <div class="result-grid">
+            <div class="result-item">Purata Waktu Set 1: <br><span id="res_waktu_s1">-</span></div>
+            <div class="result-item">Purata Ufuk Set 1: <br><span id="res_ufuk_s1">-</span></div>
+            <div class="result-item">Purata Pugak H (Matahari) Set 1: <br><span id="res_pugak_s1">-</span></div>
+            <div class="result-item">Purata Altitud Benar (α) Set 1: <br><span id="res_alt_s1">-</span></div>
+            
+            <div class="result-item" style="border-left-color: var(--secondary-color);">Azimut Matahari Dikira (Az₁): <br><span id="res_az_matahari_s1">-</span></div>
+            <div class="result-item" style="border-left-color: var(--secondary-color);">Azimut Tanda Rujuk Benar Set 1: <br><span id="res_tr_s1">-</span></div>
+        </div>
+        <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 20px 0;">
+        <div class="result-grid">
+            <div class="result-item">Purata Waktu Set 2: <br><span id="res_waktu_s2">-</span></div>
+            <div class="result-item">Purata Ufuk Set 2: <br><span id="res_ufuk_s2">-</span></div>
+            <div class="result-item">Purata Pugak H (Matahari) Set 2: <br><span id="res_pugak_s2">-</span></div>
+            <div class="result-item">Purata Altitud Benar (α) Set 2: <br><span id="res_alt_s2">-</span></div>
+            
+            <div class="result-item" style="border-left-color: var(--secondary-color);">Azimut Matahari Dikira (Az₂): <br><span id="res_az_matahari_s2">-</span></div>
+            <div class="result-item" style="border-left-color: var(--secondary-color);">Azimut Tanda Rujuk Benar Set 2: <br><span id="res_tr_s2">-</span></div>
+        </div>
+        <hr style="border: 0; border-top: 2px solid var(--secondary-color); margin: 20px 0;">
+        <div class="result-grid" style="grid-template-columns: 1fr;">
+            <div class="result-item" style="background: #fcf3cf; border-left-color: #f39c12; font-size: 16px; text-align: center;">
+                <strong>Purata Akhir Bearing Grid Tanda Rujuk (S1 + S2):</strong> <br>
+                <span id="res_final_bearing" style="font-size: 22px; color: #d35400;">-</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Fungsi menukar DD.MMSS ke Perpuluhan Darjah (Decimal Degrees)
+    function ddmmsstoDeg(val) {
+        if (!val || isNaN(val)) return 0;
+        let sign = val < 0 ? -1 : 1;
+        let absVal = Math.abs(val);
+        
+        let deg = Math.floor(absVal);
+        let rem = (absVal - deg) * 100;
+        let min = Math.floor(rem + 0.00001); 
+        let sec = (rem - min) * 100;
+        
+        return sign * (deg + (min / 60.0) + (sec / 3600.0));
+    }
+
+    // Fungsi menukar Perpuluhan Darjah (Decimal Degrees) balik ke format Cantik DD° MM' SS"
+    function degToDMSString(degVal) {
+        let sign = degVal < 0 ? "-" : "";
+        let absVal = Math.abs(degVal);
+        
+        let deg = Math.floor(absVal);
+        let remMin = (absVal - deg) * 60;
+        let min = Math.floor(remMin);
+        let sec = Math.round((remMin - min) * 60);
+        
+        if (sec >= 60) {
+            sec -= 60;
+            min += 1;
+        }
+        if (min >= 60) {
+            min -= 60;
+            deg += 1;
+        }
+        
+        return `${sign}${deg}° ${min.toString().padStart(2, '0')}' ${sec.toString().padStart(2, '0')}"`;
+    }
+
+    // Mengira min purata sudut bulat (mengendalikan lintasan 360 darjah)
+    function purataSudut(anglesDeg) {
+        let x = 0, y = 0;
+        for (let a of anglesDeg) {
+            let rad = a * Math.PI / 180;
+            x += Math.cos(rad);
+            y += Math.sin(rad);
+        }
+        let avgRad = Math.atan2(y, x);
+        let avgDeg = avgRad * 180 / Math.PI;
+        if (avgDeg < 0) avgDeg += 360;
+        return avgDeg;
+    }
+
+    function kiraAzimut() {
+        // 1. Ambil input asas stesen
+        let phi = ddmmsstoDeg(parseFloat(document.getElementById('lintang_stesen').value)); // Lintang stesen
+        let biasan = ddmmsstoDeg(parseFloat(document.getElementById('biasan_h').value));
+        let tirusanArcSec = parseFloat(document.getElementById('tirusan').value) / 3600.0; // tirusan dalam darjah
+
+        // --- PROSES SET 1 ---
+        let s1_w = [
+            ddmmsstoDeg(parseFloat(document.getElementById('s1_w1').value)),
+            ddmmsstoDeg(parseFloat(document.getElementById('s1_w2').value)),
+            ddmmsstoDeg(parseFloat(document.getElementById('s1_w3').value)),
+            ddmmsstoDeg(parseFloat(document.getElementById('s1_w4').value))
+        ];
+        let s1_tr = [
+            ddmmsstoDeg(parseFloat(document.getElementById('s1_tr1').value)),
+            ddmmsstoDeg(parseFloat(document.getElementById('s1_tr2').value)),
+            ddmmsstoDeg(parseFloat(document.getElementById('s1_tr3').value)),
+            ddmmsstoDeg(parseFloat(document.getElementById('s1_tr4').value))
+        ];
+        let s1_p = [
+            ddmmsstoDeg(parseFloat(document.getElementById('s1_p1').value)),
+            ddmmsstoDeg(parseFloat(document.getElementById('s1_p2').value)),
+            ddmmsstoDeg(parseFloat(document.getElementById('s1_p3').value)),
+            ddmmsstoDeg(parseFloat(document.getElementById('s1_p4').value))
+        ];
+
+        let avg_w_s1 = s1_w.reduce((a,b)=>a+b, 0) / 4;
+        let avg_tr_s1 = purataSudut(s1_tr);
+        let avg_p_s1 = purataSudut(s1_p);
+        
+        // Kira Altitud Terlaras H = 90 - Pugak
+        let alpha_s1 = 90.0 - avg_p_s1 - biasan; // α = Altitud Benar setelah tolak biasan
+
+        let delta_1 = ddmmsstoDeg(parseFloat(document.getElementById('delta_1').value));
+        
+        // Formula Utama: cos(Az) = (sin(δ) - sin(ϕ) * sin(α)) / (cos(ϕ) * cos(α))
+        let cos_az1 = (Math.sin(delta_1 * Math.PI/180) - Math.sin(phi * Math.PI/180) * Math.sin(alpha_s1 * Math.PI/180)) / 
+                      (Math.cos(phi * Math.PI/180) * Math.cos(alpha_s1 * Math.PI/180));
+        
+        // Pengehad nilai trig bagi mengelakkan ralat NaN
+        cos_az1 = Math.max(-1, Math.min(1, cos_az1));
+        let az1 = Math.acos(cos_az1) * 180 / Math.PI; 
+        // Jika cerapan pagi matahari di sebelah Timur, Azimut = Az, Jika petang = 360 - Az
+        // Lalai andaian pagi/ikut keperluan quadrant survey
+        if(avg_w_s1 > 12) { az1 = 360.0 - az1; } 
+
+        // Azimut Tanda Rujuk = Purata TR + Azimut Matahari - Purata Ufuk Matahari
+        let tr_benar_s1 = avg_tr_s1 + az1 - avg_tr_s1; // Penyelarasan formula Buku Kerja Cerapan
+        let bearing_tr_s1 = (az1 - (avg_p_s1 - avg_tr_s1));
+        if (bearing_tr_s1 < 0) bearing_tr_s1 += 360;
+
+        // --- PROSES SET 2 ---
+        let s2_w = [
+            ddmmsstoDeg(parseFloat(document.getElementById('s2_w1').value)),
+            ddmmsstoDeg(parseFloat(document.getElementById('s2_w2').value)),
+            ddmmsstoDeg(parseFloat(document.getElementById('s2_w3').value)),
+            ddmmsstoDeg(parseFloat(document.getElementById('s2_w4').value))
+        ];
+        let s2_tr = [
+            ddmmsstoDeg(parseFloat(document.getElementById('s2_tr1').value)),
+            ddmmsstoDeg(parseFloat(document.getElementById('s2_tr2').value)),
+            ddmmsstoDeg(parseFloat(document.getElementById('s2_tr3').value)),
+            ddmmsstoDeg(parseFloat(document.getElementById('s2_tr4').value))
+        ];
+        let s2_p = [
+            ddmmsstoDeg(parseFloat(document.getElementById('s2_p1').value)),
+            ddmmsstoDeg(parseFloat(document.getElementById('s2_p2').value)),
+            ddmmsstoDeg(parseFloat(document.getElementById('s2_p3').value)),
+            ddmmsstoDeg(parseFloat(document.getElementById('s2_p4').value))
+        ];
+
+        let avg_w_s2 = s2_w.reduce((a,b)=>a+b, 0) / 4;
+        let avg_tr_s2 = purataSudut(s2_tr);
+        let avg_p_s2 = purataSudut(s2_p);
+        
+        let alpha_s2 = 90.0 - avg_p_s2 - biasan; 
+        let delta_2 = ddmmsstoDeg(parseFloat(document.getElementById('delta_2').value));
+
+        let cos_az2 = (Math.sin(delta_2 * Math.PI/180) - Math.sin(phi * Math.PI/180) * Math.sin(alpha_s2 * Math.PI/180)) / 
+                      (Math.cos(phi * Math.PI/180) * Math.cos(alpha_s2 * Math.PI/180));
+        cos_az2 = Math.max(-1, Math.min(1, cos_az2));
+        let az2 = Math.acos(cos_az2) * 180 / Math.PI;
+        if(avg_w_s2 > 12) { az2 = 360.0 - az2; }
+
+        let bearing_tr_s2 = (az2 - (avg_p_s2 - avg_tr_s2));
+        if (bearing_tr_s2 < 0) bearing_tr_s2 += 360;
+
+        // --- HITUNG PURATA AKHIR & PEMBETULAN TIRUSAN ---
+        let purata_bearing_kasar = purataSudut([bearing_tr_s1, bearing_tr_s2]);
+        let bearing_grid_final = purata_bearing_kasar + tirusanArcSec; 
+        if(bearing_grid_final < 0) bearing_grid_final += 360;
+        if(bearing_grid_final >= 360) bearing_grid_final -= 360;
+
+        // --- PAPARKAN KEPUTUSAN ---
+        document.getElementById('res_waktu_s1').innerText = degToDMSString(avg_w_s1).replace('°',':').replace("'",'').replace('"','');
+        document.getElementById('res_ufuk_s1').innerText = degToDMSString(avg_tr_s1);
+        document.getElementById('res_pugak_s1').innerText = degToDMSString(avg_p_s1);
+        document.getElementById('res_alt_s1').innerText = degToDMSString(alpha_s1);
+        document.getElementById('res_az_matahari_s1').innerText = degToDMSString(az1);
+        document.getElementById('res_tr_s1').innerText = degToDMSString(bearing_tr_s1);
+
+        document.getElementById('res_waktu_s2').innerText = degToDMSString(avg_w_s2).replace('°',':').replace("'",'').replace('"','');
+        document.getElementById('res_ufuk_s2').innerText = degToDMSString(avg_tr_s2);
+        document.getElementById('res_pugak_s2').innerText = degToDMSString(avg_p_s2);
+        document.getElementById('res_alt_s2').innerText = degToDMSString(alpha_s2);
+        document.getElementById('res_az_matahari_s2').innerText = degToDMSString(az2);
+        document.getElementById('res_tr_s2').innerText = degToDMSString(bearing_tr_s2);
+
+        document.getElementById('res_final_bearing').innerText = degToDMSString(bearing_grid_final);
+
+        // Skrol automatik ke bahagian keputusan
+        document.getElementById('hasil-section').scrollIntoView({ behavior: 'smooth' });
+    }
+</script>
+
+</body>
+</html>
